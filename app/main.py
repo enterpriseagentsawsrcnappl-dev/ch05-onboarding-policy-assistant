@@ -25,8 +25,7 @@ app = FastAPI(
     title="HR Onboarding Assistant on Design Principles (ch05)",
     version="0.1.0",
     description="Answers handbook questions with citations and proposes equipment and orientation requests. "
-                "Each tool has its own least-privilege role, and the design checklist is at /v1/design-checklist. "
-                "PRD: PRD-CH05-ONBOARDING-POLICY-ASSISTANT.",
+                "Each tool has its own least-privilege role, and the design checklist is at /v1/design-checklist.",
 )
 
 DESIGN_CHECKLIST = [

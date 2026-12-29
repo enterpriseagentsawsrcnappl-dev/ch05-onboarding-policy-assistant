@@ -5,9 +5,55 @@ actions, an equipment request and an orientation booking. It refuses anything ou
 salary, performance and other people's data. The project is built to show four design principles:
 least privilege, clear boundaries, observable behaviour and a documented failure path.
 
-PRD: [PRD-CH05-ONBOARDING-POLICY-ASSISTANT](../../../PRDs/PRD-CH05-ONBOARDING-POLICY-ASSISTANT.md)
-
 The handbook and the employees are synthetic. There are no salary or performance records in this project.
+
+## Architecture and flow diagrams
+
+Full diagrams, each with a short description, are in `docs/`: [architecture](docs/architecture.md), [request flow](docs/request-flow.md), [agentic flow](docs/agentic-flow.md), [MCP and agent invocations](docs/mcp-agent-invocations.md).
+
+```mermaid
+flowchart LR
+  API["REST API app/main.py"] --> Assistant["OnboardingAssistant app/agent.py"]
+  MCP["MCP server app/mcp_server.py"] --> Tools["app/tools.py"]
+  Assistant --> Tools
+  Tools --> Store["app/store.py Store"]
+```
+
+```mermaid
+sequenceDiagram
+  participant E as Employee
+  participant API as app/main.py
+  participant A as OnboardingAssistant
+  E->>API: POST /v1/chat with X-Employee-Id
+  API->>A: ask(employee_id, message)
+  A-->>API: answered, proposed, refused or denied
+  API-->>E: ChatOut
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> CheckEmployee
+  CheckEmployee --> Classify: active
+  CheckEmployee --> Denied: unknown or inactive
+  Classify --> Answered: policy and handbook match
+  Classify --> Proposed: equipment or orientation
+  Classify --> Refused: out of scope
+  Answered --> [*]
+  Proposed --> [*]
+  Refused --> [*]
+  Denied --> [*]
+```
+
+```mermaid
+sequenceDiagram
+  participant H as MCP host
+  participant MCP as app/mcp_server.py
+  participant T as app/tools.py
+  H->>MCP: handbook.search(query)
+  MCP->>T: search_handbook
+  T-->>MCP: sections with ids
+  MCP-->>H: result
+```
 
 ## Architecture
 
@@ -91,5 +137,5 @@ returned `submitted`, and `GET /v1/audit` listed the refusal, the answer and the
 - AWS IAM per-tool roles: represented in code. No IAM policy was created or evaluated.
 - AWS CloudTrail: the audit trail is the application log in the store. The "every call in CloudTrail within one minute" criterion is not tested.
 - AWS Lambda: tools run in the API process.
-- The security reviewer's sign-off on the checklist, and the AWS-account policy test that the PRD describes.
+- The security reviewer's sign-off on the checklist, and an AWS-account policy test: neither is done.
 - Production readiness is not claimed.
